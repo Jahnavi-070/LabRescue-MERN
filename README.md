@@ -291,9 +291,236 @@ After deployment, verify `/api/health`, login/logout, session persistence, prote
 - No notification delivery, multi-lab tenancy, or predictive analytics is included.
 - Do not commit `server/.env`, Atlas connection strings, private keys, credential files, or `node_modules`. `.gitignore` excludes environment files, dependency directories, private-key files and secrets directories; `.env.example` contains placeholders only.
 
+## AI Development Experience – Code0
+
+### Overview
+
+LabRescue was developed with the assistance of the **Code0 VS Code Extension by Frigga Cloud** throughout the software development lifecycle.
+
+Code0 was used for requirement analysis, architecture planning, full-stack implementation, database integration, debugging, security improvements, testing and project finalization.
+
+I followed a phase-based development approach, reviewing proposed plans, approving implementation stages, specifying additional requirements, manually validating application workflows and requesting fixes whenever issues were identified.
+
+### Activity 1: Application Architecture and Project Foundation
+
+**Objective**
+
+Design and establish a structured, maintainable MERN stack application for laboratory equipment downtime monitoring and repair prioritization.
+
+**How Code0 helped**
+
+- Verified the connected LabRescue repository.
+- Proposed a modular frontend and backend architecture.
+- Designed MongoDB schemas, REST API endpoints and equipment repair workflows.
+- Prepared a structured three-day implementation plan.
+- Initialized the React frontend using Vite and the Node.js backend using Express.
+- Configured MongoDB connectivity, environment variables and the API health-check endpoint.
+
+**Independent verification**
+
+- Reviewed and refined the proposed architecture before approving implementation.
+- Specified additional requirements for equipment consistency, downtime accuracy, security and validation.
+- Approved development phase by phase instead of implementing all features simultaneously.
+- Reviewed the foundation test and production build results.
+
+**Final outcome**
+
+A structured MERN application foundation with separate client and server directories, reusable modules, database configuration and executable verification commands.
+
+### Activity 2: Backend APIs, Repair Prioritization and Downtime Analytics
+
+**Objective**
+
+Implement reliable equipment management, fault reporting and intelligent repair prioritization.
+
+**How Code0 helped**
+
+- Developed Equipment and FaultReport Mongoose models.
+- Implemented REST APIs for equipment registration, editing, searching, filtering and retirement.
+- Implemented fault reporting, repair status transitions and status history.
+- Used MongoDB transactions to maintain equipment and fault status consistency.
+- Prevented duplicate active fault reports using a unique partial index.
+- Implemented an explainable rule-based repair priority algorithm.
+
+The priority algorithm uses four weighted factors:
+
+| Factor | Weight |
+|---|---:|
+| Fault severity | 35% |
+| Equipment criticality | 30% |
+| Operational impact | 25% |
+| Equipment downtime | 10% |
+
+Code0 also assisted with implementing interval-merging logic to prevent overlapping fault reports from double-counting equipment downtime.
+
+**Independent verification**
+
+- Reviewed the priority scoring rules and their practical relevance.
+- Configured MongoDB Atlas and confirmed database connectivity.
+- Manually registered equipment and created fault reports.
+- Verified a calculated priority score of 72/100 for a Digital Microscope.
+- Tested the complete repair lifecycle from Reported to Closed.
+- Confirmed automatic restoration of equipment status to Operational after resolution.
+- Reviewed the integration check demonstrating that overlapping four-hour and two-hour intervals produce four unique downtime hours instead of six.
+
+**Final outcome**
+
+A functional backend with explainable repair prioritization, reliable equipment lifecycle management, duplicate prevention and accurate downtime analytics.
+
+### Activity 3: Responsive React Frontend and Workflow Debugging
+
+**Objective**
+
+Develop a professional, responsive interface and improve the reliability of frontend workflows.
+
+**How Code0 helped**
+
+- Developed a responsive dashboard with sidebar navigation, summary cards and equipment status indicators.
+- Implemented equipment management, fault reporting, repair queue and analytics pages.
+- Created reusable React components for dialogs, status badges, priority breakdowns and API communication.
+- Implemented loading states, empty states, form validation and error handling.
+- Assisted with investigating inconsistent dashboard and analytics downtime totals.
+- Assisted with correcting date-dependent analytics charts and separating successful fault submissions from subsequent refresh errors.
+
+**Independent verification**
+
+During manual browser testing, I identified the following issues:
+
+- Dashboard downtime displayed 30.4 hours while Analytics displayed 42.6 hours.
+- Analytics charts remained unchanged when selecting a date with no records.
+- A successful fault submission displayed a success notification alongside an HTTP 500 error.
+
+I reported these issues to Code0 and requested targeted stabilization, consistent date handling and regression testing.
+
+I also manually verified equipment registration, search, fault reporting, repair status transitions, dashboard statistics and analytics date filtering.
+
+**Final outcome**
+
+A responsive, API-connected frontend with improved workflow handling, more consistent analytics and clearer user feedback.
+
+### Activity 4: Dependency Security and Administrator Authentication
+
+**Objective**
+
+Identify and resolve security vulnerabilities before public demonstration and submission.
+
+**How Code0 helped**
+
+During the foundation phase, the backend dependency audit reported two critical-severity findings.
+
+Code0 investigated the dependency chain and identified security concerns involving the MongoDB driver used by Mongoose 8.
+
+Following my approval, Code0:
+
+- Reviewed Node.js compatibility and the Mongoose migration guide.
+- Performed a controlled upgrade from Mongoose 8 to Mongoose 9.
+- Restored standard MongoDB Atlas connection-string support.
+- Added database configuration regression tests.
+- Documented the security findings and fixes in SECURITY-REVIEW.md.
+
+During subsequent stabilization, Code0 also assisted with:
+
+- Administrator authentication and session management.
+- Password hashing and protected API routes.
+- CSRF protection.
+- Persistent login-attempt throttling.
+- Malformed cookie and request handling.
+- CORS and trusted-proxy configuration.
+- Administrator password rotation procedures.
+- Environment variable and credential protection.
+
+**Independent verification**
+
+- Reviewed the initial vulnerability findings.
+- Rejected forced dependency upgrades and unsupported dependency overrides.
+- Approved a controlled Mongoose major-version migration before further backend development.
+- Reviewed security audit and regression test results.
+- Required authentication-related findings to be addressed before deployment.
+- Ensured that database credentials and environment files were not exposed or committed.
+
+**Final outcome**
+
+Improved dependency security, authenticated application access and documented security procedures. The final recorded backend and frontend dependency audits reported zero known vulnerabilities.
+
+### Activity 5: Testing, Database Verification and Release Preparation
+
+**Objective**
+
+Validate application functionality, improve reliability and prepare LabRescue for GitHub submission and demonstration.
+
+**How Code0 helped**
+
+- Developed backend unit tests and regression tests.
+- Assisted with frontend testing and production build verification.
+- Created isolated MongoDB integration testing workflows.
+- Investigated duplicate Mongoose schema index warnings.
+- Improved the seed script to use non-destructive, demo-keyed upserts.
+- Assisted with verifying equipment and fault records in MongoDB Atlas.
+- Reviewed Git exclusions for environment files, credentials, dependencies and generated artifacts.
+- Prepared deployment instructions and project documentation.
+
+**Independent verification**
+
+- Configured MongoDB Atlas and verified the API health endpoint.
+- Manually tested the major application workflows.
+- Reviewed database verification and automated test results.
+- Required fictional demonstration data and prohibited unauthorized deletion of existing database records.
+- Reviewed the project files before Git staging and release preparation.
+- Kept remaining verification limitations documented rather than claiming unsupported results.
+
+**Final outcome**
+
+A tested MERN application with documented setup instructions, regression coverage, database verification, security documentation and a structured release process.
+
+### Final Verification Summary
+
+| Verification | Recorded result |
+|---|---|
+| Backend automated tests | 29/29 passed |
+| Frontend automated tests | 2/2 passed |
+| Isolated MongoDB integration tests | 9/9 passed in a prior verification run |
+| Frontend production build | Successful |
+| Backend dependency audit | 0 reported vulnerabilities |
+| Frontend dependency audit | 0 reported vulnerabilities |
+| MongoDB Atlas connectivity | Verified |
+| Major application workflows | Manually verified |
+
+The final authentication review did not independently rerun the earlier integration tests. The equipment-table visual viewport behavior on mobile devices was also retained as a verification limitation pending physical-device testing.
+
+### Learning and Independent Understanding
+
+Using Code0 improved my understanding of:
+
+- MERN stack application architecture.
+- REST API development and validation.
+- MongoDB schemas, indexes and transactions.
+- Rule-based algorithms and downtime calculations.
+- React component development and API integration.
+- Authentication and application security.
+- Debugging, regression testing and dependency management.
+- Git version control and deployment preparation.
+
+Rather than accepting AI-generated implementation without review, I provided specific requirements, refined development plans, approved implementation phases, manually tested application workflows, identified defects and requested targeted improvements.
+
+Code0 served as an AI-assisted development tool, while requirement decisions, implementation approvals, manual verification and final project submission remained my responsibility.
+
+**AI Development Tool:** [Code0 – Frigga Cloud](https://marketplace.visualstudio.com/items?itemName=frigga.code0)
+
 ## Future enhancements
 
 - Role-based access for technicians and laboratory staff.
 - Maintenance notifications and scheduled servicing.
 - Multi-laboratory support and expanded reporting.
 - Automated deployment verification and monitoring.
+
+## Author
+
+**Dendi Jahnavi**
+
+B.Tech – Computer Science and Engineering  
+Sreyas Institute of Engineering and Technology
+
+GitHub: [Jahnavi-070](https://github.com/Jahnavi-070)
+
+Developed for the Frigga Cloud Software Developer
+Intern Technical Assessment.
