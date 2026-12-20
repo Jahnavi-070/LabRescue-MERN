@@ -1,6 +1,16 @@
-# LabRescue
+# LabRescue | Laboratory Equipment Maintenance & Repair Prioritization
+
+**MERN stack · Rule-based decision support · Cloud-hosted demo**
+
+[Live application](https://labrescue-mern.onrender.com) | [API health](https://labrescue-mern.onrender.com/api/health) | [Security review](SECURITY-REVIEW.md)
+
+The hosted application requires administrator authentication. Credentials are not published. Render’s free instance may take 50 seconds or more to wake after inactivity.
 
 LabRescue is a laboratory equipment downtime monitoring and repair prioritization application. It helps a small laboratory record equipment, report faults, coordinate repairs, and understand downtime using a transparent rule-based priority score.
+
+## Problem and solution
+
+Laboratories need a consistent way to track equipment failures, assess their impact and decide which repairs should happen first. LabRescue centralizes inventory, fault history, repair queues and downtime analytics, using an explainable weighted score rather than machine learning.
 
 ## Features
 
@@ -14,11 +24,48 @@ LabRescue is a laboratory equipment downtime monitoring and repair prioritizatio
 - Record-origin summaries that distinguish operational, demo, verification and legacy/unclassified data without changing old records.
 - Fictional laboratory seed data and validation/error, loading, and empty states.
 
+## Application Screenshots
+
+### Administrator Login
+![Login](docs/screenshots/login.png)
+
+### Dashboard
+![Dashboard](docs/screenshots/dashboard.png)
+
+### Equipment Management
+![Equipment Management](docs/screenshots/equipment.png)
+
+### Fault Reporting
+![Report Fault](docs/screenshots/report-fault.png)
+
+### Repair Priority Queue
+![Repair Queue](docs/screenshots/repair-queue.png)
+
+### Analytics
+![Analytics](docs/screenshots/analytics.png)
+
+### Mobile Responsive View
+<img src="docs/screenshots/mobile.png" alt="Mobile Dashboard" width="300">
+
+
 ## Technology and architecture
 
 - **Frontend:** React 18, Vite 6, browser Fetch API, responsive CSS.
 - **Backend:** Node.js, Express 4, Mongoose 9.
 - **Database:** MongoDB Atlas or local MongoDB configured through environment variables.
+
+```mermaid
+flowchart TD
+    U[Desktop or mobile browser] -->|HTTPS| R[Render web service]
+    R --> E[Express API and static hosting]
+    E -->|React production assets| U
+    E --> A[Authentication and CSRF middleware]
+    A --> S[Equipment, faults and analytics services]
+    S --> M[Mongoose]
+    M --> D[(MongoDB Atlas)]
+```
+
+In production, Express serves the React build and REST API from one origin.
 
 ```text
 client/
@@ -88,7 +135,7 @@ The server does not rotate passwords automatically. Use an approved secret manag
 npm --prefix server run rotate-admin-password
 ```
 
-The command requires a password of at least 16 characters, generates a fresh salt and scrypt hash, updates the account in a MongoDB transaction, and invalidates all sessions for that administrator. It fails if the account is missing, does not print the password, and must not be run with the application database for testing. Clear the one-shot variable from the invoking environment afterward. The command was not run during the latest verification.
+The command requires a password of at least 16 characters, generates a fresh salt and scrypt hash, updates the account in a MongoDB transaction, and invalidates all sessions for that administrator. It fails if the account is missing, does not print the password, and must not be run with the application database for testing. Clear the one-shot variable from the invoking environment afterward. Administrator password rotation was completed before deployment; the old password was rejected and the new password was verified.
 
 ### Start the application
 
@@ -189,7 +236,18 @@ npm --prefix client audit
 
 The default backend suite covers schema validation, repair transactions (including simulated write failures), duplicate report prevention, authentication/bootstrap protection, mocked password rotation/session invalidation, record-origin assignment, Mongoose 9 aggregation-pipeline update options, priority bands/explanations, downtime overlap handling, date bounds, and HTTP validation. The optional integration workflow covers authentication/CSRF and protected routes, equipment registration/editing/duplicate-tag rejection, fault creation and priority, duplicate prevention, repair transitions and history, equipment status synchronization, analytics consistency, invalid requests, and logout. It requires explicit opt-in and a dedicated transaction-capable test database. The frontend suite covers local date ranges and the 30-calendar-day dashboard period.
 
-Latest verified results (2026-12-20): backend unit tests **29/29**, frontend tests **2/2**, frontend production build passed, dependency audits reported **0 vulnerabilities**, and the isolated MongoDB integration workflow passed **9/9** in the previously reported run. Manual browser checks passed for the dashboard, analytics priorities, mobile navigation, fault-report forms and equipment forms. Chrome mobile emulation still exhibits an unexplained visual-viewport displacement during equipment-table horizontal scrolling; see Security and known limitations.
+Latest reported verification (2026-12-20):
+
+| Check | Result |
+| --- | --- |
+| Backend automated tests | 29/29 passed |
+| Frontend automated tests | 2/2 passed |
+| Isolated MongoDB integration workflow | 9/9 passed |
+| Frontend production build | Passed |
+| Dependency audits | 0 vulnerabilities reported |
+| Live desktop and mobile checks | 9/9 passed |
+
+The mobile equipment-table scrolling fix was verified on a physical device. Live checks covered HTTPS login, dashboard, equipment, faults, analytics, session persistence, logout and mobile data access. These results reflect the reported test runs, not a continuous security certification.
 
 To run the integration workflow from PowerShell, set the dedicated test URI and opt-in flag in the same terminal that runs npm. The workflow reads these process environment variables directly; it does not load `server/.env`. Use a test-only MongoDB user with `readWrite` restricted to `labrescue_test`. Do not use or paste the application URI or real credentials:
 
@@ -203,15 +261,23 @@ Remove-Item Env:LABRESCUE_RUN_INTEGRATION_TESTS
 
 The runner refuses to start unless the database name is exactly `labrescue_test` and the explicit opt-in is set. Its generated run IDs isolate test account, equipment, fault, and login-attempt records from existing records. No database or collection is dropped, and cleanup uses only those run-specific identifiers.
 
-## Production deployment checklist
+## Cloud deployment (Render)
 
-1. Deploy the Vite `client/dist` output as static assets and run the Node API on Node.js 20.19 or newer. The client calls the relative `/api` path; route `/api` through the production reverse proxy to the API. The Vite proxy is development-only.
-2. Terminate HTTPS at the public edge and forward requests securely to the API. Set `NODE_ENV=production`, the service `PORT`, `MONGODB_URI`, `ADMIN_USERNAME`, and an exact comma-separated `CORS_ORIGINS` allowlist through the deployment platform's environment/secret manager. If the API is behind a proxy, set `TRUST_PROXY` only to the actual trusted proxy IP addresses/subnets; never trust arbitrary forwarded headers or all proxy addresses. Set `SESSION_TTL_HOURS` if the eight-hour default is not suitable. The API sets `Secure` session cookies in production.
-3. Use a MongoDB replica set or compatible cluster, a least-privilege application database user, and network restrictions. Do not run the seed script or integration workflow against production.
-4. For the first administrator only, inject a strong `ADMIN_PASSWORD` during initial startup. After the account exists, startup no longer needs that bootstrap password. Rotate the account password once before release by injecting `ADMIN_PASSWORD_NEW` for the one-shot `npm --prefix server run rotate-admin-password` process; this operation invalidates that administrator's sessions. Remove both bootstrap/one-shot password secrets when no longer needed, while retaining `ADMIN_USERNAME` and the production connection/configuration values.
-5. Verify the production health endpoint, administrator login/logout, CSRF-protected writes, secure cookie flags, CORS behavior from the deployed frontend origin, and the dashboard before opening access to users.
+The application was deployed on December 20, 2026 using one Node web service connected to MongoDB Atlas. The service deploys from `main` and serves both the React production build and `/api` over HTTPS.
 
-The application has no deployment manifests or automated deployment pipeline. Deployment remains a manual, separately approved operation; this checklist does not authorize or perform a deployment.
+| Setting | Value |
+| --- | --- |
+| Root directory | Repository root |
+| Build command (reproduction) | `npm ci --prefix server && npm ci --prefix client && npm run build --prefix client` |
+| Start command | `npm start --prefix server` |
+| Health check path | `/api/health` |
+| Hosting | Render free web service |
+
+Use a supported Node.js version meeting the dependency requirements. Set `NODE_ENV=production`, `MONGODB_URI`, `ADMIN_USERNAME`, and `SESSION_TTL_HOURS` through Render environment variables. Render supplies `PORT`. Use only the exact deployed origin if configuring `CORS_ORIGINS`; same-origin requests do not require cross-origin access. Do not configure wildcard proxy trust. Only configure `TRUST_PROXY` after verifying the actual inbound trusted proxy addresses (outbound IP ranges are not a substitute).
+
+Allow the service's documented outbound IP ranges in Atlas network access and use a least-privilege database account. Do not allow all internet addresses or run integration tests against the deployed application database. Bootstrap credentials are needed only for initial account creation; remove them afterward. Keep all secrets outside Git.
+
+After deployment, verify `/api/health`, login/logout, session persistence, protected writes, cookie flags and mobile usability. The initial database connectivity issue was resolved by allowing the Render outbound ranges and redeploying. This is a portfolio demo, not an institutional production certification.
 
 ## Security and known limitations
 
@@ -221,6 +287,13 @@ The application has no deployment manifests or automated deployment pipeline. De
 - Use fictional data only in the demo; the seed contacts use `.invalid` domains.
 - Transactions require MongoDB replica-set support.
 - Analytics priority/status distributions use the same scorer as the repair queue and are calculated for the selected period; active-outage bars are based on the latest fault-list view.
-- Manual browser verification confirmed dashboard and analytics priority counts, mobile navigation, and equipment/fault modals at the tested desktop and mobile sizes. A horizontal visual-viewport displacement remains unresolved in Chrome mobile emulation: diagnostics showed no document-level horizontal overflow and only the equipment table wrapper had horizontal scroll. Its root cause is unconfirmed; compare on a physical mobile device before deciding whether it is an application issue or emulation behavior.
+- Mobile table scrolling was fixed and verified on a physical device; continued cross-browser testing is recommended.
 - No notification delivery, multi-lab tenancy, or predictive analytics is included.
 - Do not commit `server/.env`, Atlas connection strings, private keys, credential files, or `node_modules`. `.gitignore` excludes environment files, dependency directories, private-key files and secrets directories; `.env.example` contains placeholders only.
+
+## Future enhancements
+
+- Role-based access for technicians and laboratory staff.
+- Maintenance notifications and scheduled servicing.
+- Multi-laboratory support and expanded reporting.
+- Automated deployment verification and monitoring.
