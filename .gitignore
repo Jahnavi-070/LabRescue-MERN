@@ -1,5 +1,16 @@
 node_modules/
+.code0/
 .env
 .env.*
 !.env.example
 dist/
+coverage/
+npm-debug.log*
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*.json
+*service-account*.json
+secrets/
+**/secrets/**

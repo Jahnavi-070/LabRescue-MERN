@@ -1,0 +1,19 @@
+{
+  "name": "labrescue-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "seed": "node scripts/seed.js",
+    "rotate-admin-password": "node scripts/rotateAdminPassword.js",
+    "test:integration": "node scripts/integrationWorkflow.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "mongoose": "^9.13.6"
+  }
+}
